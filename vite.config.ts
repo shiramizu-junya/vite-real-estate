@@ -1,10 +1,26 @@
-// vite.config.ts
 import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
+import react from '@vitejs/plugin-react-swc';
+import { visualizer } from 'rollup-plugin-visualizer';
 import path from 'path';
+import checker from 'vite-plugin-checker';
 
 export default defineConfig({
-	plugins: [react()],
+	plugins: [
+		react(),
+		visualizer({
+			open: true,
+			filename: 'dist/stats.html',
+			gzipSize: true,
+			brotliSize: true,
+		}),
+    checker({
+      typescript: true,
+      eslint: {
+        lintCommand: 'eslint "./src/**/*.{ts,tsx}"',
+        useFlatConfig: true,
+      },
+    }),
+	],
 
 	resolve: {
 		alias: {
@@ -27,6 +43,20 @@ export default defineConfig({
 				target: 'http://localhost:8000',
 				changeOrigin: true,
 				rewrite: (path) => path.replace(/^\/api/, ''),
+			},
+		},
+	},
+
+	build: {
+		outDir: 'dist',
+		sourcemap: true,
+		minify: 'esbuild',
+		target: 'es2015',
+		rollupOptions: {
+			output: {
+				manualChunks: {
+					vendor: ['react', 'react-dom'],
+				},
 			},
 		},
 	},
