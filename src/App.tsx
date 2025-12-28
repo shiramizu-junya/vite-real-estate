@@ -1,52 +1,34 @@
 // src/App.tsx
 import { useEffect, useState } from 'react';
+import { Button } from '@components/Button';
+import { useCounter } from '@hooks/useCounter';
+import { formatDate, formatPrice, formatArea } from '@utils/format';
+import { usersApi } from '@api/users';
+import { propertiesApi } from '@api/properties';
+import type { User, Property } from '@/types';
 import './App.css';
-
-interface User {
-	id: number;
-	name: string;
-	email: string;
-}
 
 function App() {
 	const [users, setUsers] = useState<User[]>([]);
+	const [properties, setProperties] = useState<Property[]>([]);
 	const [loading, setLoading] = useState(true);
-	const [error, setError] = useState<string | null>(null);
+	const { count, increment, decrement, reset } = useCounter(0);
 
-	// 環境変数を取得
 	const env = import.meta.env;
-	console.log(env);
-	const apiUrl = env.VITE_API_URL;
-	const envName = env.VITE_ENV_NAME;
-	const appName = env.VITE_APP_NAME;
-	const version = env.VITE_VERSION;
 	const showDebug = env.VITE_DEBUG === 'true';
 
 	useEffect(() => {
-		// 開発環境ではプロキシ経由、本番環境では直接APIを呼ぶ
-		const endpoint = env.DEV ? '/api/users' : `${apiUrl}/users`;
-
-		console.log('🌍 環境情報:', {
-			mode: env.MODE,
-			isDev: env.DEV,
-			isProd: env.PROD,
-			endpoint,
-		});
-
-		// fetch(endpoint)
-		// 	.then((res) => {
-		// 		if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
-		// 		return res.json();
-		// 	})
-		// 	.then((data) => {
-		// 		setUsers(data);
-		// 		setLoading(false);
-		// 	})
-		// 	.catch((err) => {
-		// 		setError(err.message);
-		// 		setLoading(false);
-		// 	});
-	}, [apiUrl, env.DEV, env.MODE, env.PROD]);
+		Promise.all([usersApi.getAll(), propertiesApi.getAll()])
+			.then(([usersData, propertiesData]) => {
+				setUsers(usersData);
+				setProperties(propertiesData);
+				setLoading(false);
+			})
+			.catch((err) => {
+				console.error('エラー:', err);
+				setLoading(false);
+			});
+	}, []);
 
 	return (
 		<div
@@ -65,181 +47,126 @@ function App() {
 					padding: '30px',
 					borderRadius: '10px',
 					marginBottom: '30px',
-					boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
 				}}
 			>
-				<h1 style={{ margin: '0 0 10px 0' }}>{appName}</h1>
-				<h2 style={{ margin: 0, fontWeight: 'normal', opacity: 0.9 }}>
-					{envName} (v{version})
-				</h2>
+				<h1 style={{ margin: '0 0 10px 0' }}>{env.VITE_APP_NAME}</h1>
+				<h2 style={{ margin: 0, fontWeight: 'normal' }}>{env.VITE_ENV_NAME}</h2>
 			</div>
 
-			{/* デバッグ情報 */}
-			{(
+			{/* エイリアス動作確認 */}
+			{showDebug && (
 				<div
 					style={{
-						background: '#fff3cd',
+						background: '#e3f2fd',
 						padding: '20px',
 						borderRadius: '8px',
 						marginBottom: '30px',
-						border: '2px solid #ffc107',
-						boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
 					}}
 				>
-					<h3 style={{ marginTop: 0, display: 'flex', alignItems: 'center' }}>
-						🔍 環境情報（デバッグモード）
-					</h3>
-					<table
-						style={{
-							width: '100%',
-							borderCollapse: 'collapse',
-							background: 'white',
-							borderRadius: '5px',
-							overflow: 'hidden',
-						}}
-					>
-						<tbody>
-							<tr>
-								<td
-									style={{
-										padding: '12px',
-										border: '1px solid #ddd',
-										fontWeight: 'bold',
-										background: '#f8f9fa',
-									}}
-								>
-									モード
-								</td>
-								<td style={{ padding: '12px', border: '1px solid #ddd' }}>
-									<code
-										style={{
-											background: '#e9ecef',
-											padding: '2px 8px',
-											borderRadius: '3px',
-										}}
-									>
-										{env.MODE}
-									</code>
-								</td>
-							</tr>
-							<tr>
-								<td
-									style={{
-										padding: '12px',
-										border: '1px solid #ddd',
-										fontWeight: 'bold',
-										background: '#f8f9fa',
-									}}
-								>
-									API URL
-								</td>
-								<td style={{ padding: '12px', border: '1px solid #ddd' }}>{apiUrl}</td>
-							</tr>
-							<tr>
-								<td
-									style={{
-										padding: '12px',
-										border: '1px solid #ddd',
-										fontWeight: 'bold',
-										background: '#f8f9fa',
-									}}
-								>
-									環境名
-								</td>
-								<td style={{ padding: '12px', border: '1px solid #ddd' }}>{envName}</td>
-							</tr>
-							<tr>
-								<td
-									style={{
-										padding: '12px',
-										border: '1px solid #ddd',
-										fontWeight: 'bold',
-										background: '#f8f9fa',
-									}}
-								>
-									本番ビルド
-								</td>
-								<td style={{ padding: '12px', border: '1px solid #ddd' }}>
-									{env.PROD ? '✅ はい' : '❌ いいえ'}
-								</td>
-							</tr>
-							<tr>
-								<td
-									style={{
-										padding: '12px',
-										border: '1px solid #ddd',
-										fontWeight: 'bold',
-										background: '#f8f9fa',
-									}}
-								>
-									開発モード
-								</td>
-								<td style={{ padding: '12px', border: '1px solid #ddd' }}>
-									{env.DEV ? '✅ はい' : '❌ いいえ'}
-								</td>
-							</tr>
-							<tr>
-								<td
-									style={{
-										padding: '12px',
-										border: '1px solid #ddd',
-										fontWeight: 'bold',
-										background: '#f8f9fa',
-									}}
-								>
-									エンドポイント
-								</td>
-								<td style={{ padding: '12px', border: '1px solid #ddd' }}>
-									{env.DEV ? (
-										<span>
-											<code
-												style={{
-													background: '#e9ecef',
-													padding: '2px 8px',
-													borderRadius: '3px',
-												}}
-											>
-												/api/users
-											</code>
-											<span style={{ color: '#666', fontSize: '14px', marginLeft: '8px' }}>
-												（プロキシ経由）
-											</span>
-										</span>
-									) : (
-										<span>
-											<code
-												style={{
-													background: '#e9ecef',
-													padding: '2px 8px',
-													borderRadius: '3px',
-												}}
-											>
-												{apiUrl}/users
-											</code>
-											<span style={{ color: '#666', fontSize: '14px', marginLeft: '8px' }}>
-												（直接）
-											</span>
-										</span>
-									)}
-								</td>
-							</tr>
-						</tbody>
-					</table>
-					<p
-						style={{
-							marginTop: '15px',
-							marginBottom: 0,
-							fontSize: '14px',
-							color: '#856404',
-						}}
-					>
-						ℹ️ 本番環境では VITE_DEBUG=false にしてこの情報を非表示にします
-					</p>
+					<h3 style={{ marginTop: 0 }}>📦 エイリアス動作確認</h3>
+					<ul style={{ textAlign: 'left', margin: 0 }}>
+						<li>
+							<code>@components/Button</code> → Buttonコンポーネント
+						</li>
+						<li>
+							<code>@hooks/useCounter</code> → useCounterフック
+						</li>
+						<li>
+							<code>@utils/format</code> → フォーマット関数
+						</li>
+						<li>
+							<code>@api/users</code> → ユーザーAPI
+						</li>
+						<li>
+							<code>@api/properties</code> → 物件API
+						</li>
+						<li>
+							<code>@types</code> → 型定義
+						</li>
+					</ul>
 				</div>
 			)}
 
+			{/* カウンターデモ */}
+			<section
+				style={{
+					background: 'white',
+					padding: '20px',
+					borderRadius: '8px',
+					marginBottom: '30px',
+					boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+				}}
+			>
+				<h3>🔢 カウンターデモ</h3>
+				<div style={{ fontSize: '24px', margin: '20px 0' }}>
+					カウント: <strong>{count}</strong>
+				</div>
+				<div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+					<Button onClick={increment}>+1</Button>
+					<Button onClick={decrement} variant="secondary">
+						-1
+					</Button>
+					<Button onClick={reset} variant="danger">
+						リセット
+					</Button>
+				</div>
+				<p style={{ marginTop: '15px', fontSize: '14px', color: '#666' }}>
+					今日: {formatDate(new Date())}
+				</p>
+			</section>
+
+			{/* 物件一覧 */}
+			<section
+				style={{
+					background: 'white',
+					padding: '20px',
+					borderRadius: '8px',
+					marginBottom: '30px',
+					boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+				}}
+			>
+				<h3>🏠 物件一覧</h3>
+				{loading ? (
+					<p>読み込み中...</p>
+				) : (
+					<div
+						style={{
+							display: 'grid',
+							gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+							gap: '20px',
+							marginTop: '20px',
+						}}
+					>
+						{properties.map((property) => (
+							<div
+								key={property.id}
+								style={{
+									border: '1px solid #e2e8f0',
+									borderRadius: '8px',
+									padding: '20px',
+									background: '#f7fafc',
+								}}
+							>
+								<h4 style={{ margin: '0 0 10px 0' }}>{property.name}</h4>
+								<p
+									style={{
+										margin: '5px 0',
+										fontSize: '18px',
+										fontWeight: 'bold',
+										color: '#667eea',
+									}}
+								>
+									{formatPrice(property.price)}
+								</p>
+								<p style={{ margin: '5px 0', color: '#718096' }}>{formatArea(property.area)}</p>
+							</div>
+						))}
+					</div>
+				)}
+			</section>
+
 			{/* ユーザー一覧 */}
-			<div
+			<section
 				style={{
 					background: 'white',
 					padding: '20px',
@@ -248,24 +175,9 @@ function App() {
 				}}
 			>
 				<h3>👥 ユーザー一覧</h3>
-
-				{loading && <p>読み込み中...</p>}
-
-				{error && (
-					<div
-						style={{
-							background: '#f8d7da',
-							padding: '15px',
-							borderRadius: '5px',
-							color: '#721c24',
-							border: '1px solid #f5c6cb',
-						}}
-					>
-						❌ エラー: {error}
-					</div>
-				)}
-
-				{!loading && !error && (
+				{loading ? (
+					<p>読み込み中...</p>
+				) : (
 					<table
 						style={{
 							width: '100%',
@@ -296,7 +208,7 @@ function App() {
 						</tbody>
 					</table>
 				)}
-			</div>
+			</section>
 		</div>
 	);
 }
