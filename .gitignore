@@ -7,18 +7,33 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# 依存関係
 node_modules
+
+# ビルド成果物
 dist
 dist-ssr
-*.local
+
+# 環境変数（個人用のオーバーライドのみ）
+# ※ .env.local-dev, .env.development, .env.production はコミットする
+.env.local
+.env.*.local
 
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
 .idea
+
+# OS
 .DS_Store
+
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
+
+# エディタ
+.vscode/*
+!.vscode/extensions.json
+.idea
