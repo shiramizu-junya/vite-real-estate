@@ -1,0 +1,11 @@
+{
+  "users": [
+    { "id": 1, "name": "田中太郎", "email": "tanaka@example.com" },
+    { "id": 2, "name": "鈴木花子", "email": "suzuki@example.com" },
+    { "id": 3, "name": "佐藤次郎", "email": "sato@example.com" }
+  ],
+  "properties": [
+    { "id": 1, "name": "新宿マンション", "price": 50000000, "area": 70 },
+    { "id": 2, "name": "渋谷アパート", "price": 35000000, "area": 50 }
+  ]
+}
